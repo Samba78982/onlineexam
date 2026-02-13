@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Exam Result</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(-45deg, #4f80ff, #6a5acd, #00c6ff, #0072ff);
+            background-size: 400% 400%;
+            animation: gradientBG 10s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            width: 480px;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            color: white;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            margin-bottom: 30px;
+            font-size: 28px;
+            letter-spacing: 1px;
+        }
+
+        .progress-container {
+            position: relative;
+            width: 170px;
+            height: 170px;
+            margin: 20px auto;
+        }
+
+        .progress-circle {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-inner {
+            width: 130px;
+            height: 130px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .percentage {
+            margin-top: 20px;
+            font-size: 18px;
+        }
+
+        .status-pass {
+            color: #22c55e;
+            font-size: 22px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .status-fail {
+            color: #ef4444;
+            font-size: 22px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 15px;
+            cursor: pointer;
+            margin: 10px;
+            transition: 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #4f80ff;
+        }
+
+        .btn-primary:hover {
+            background: #4f80ff;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn-home {
+            background: rgba(255,255,255,0.3);
+            color: white;
+        }
+
+        .btn-home:hover {
+            background: white;
+            color: #4f80ff;
+            transform: translateY(-3px);
+        }
+
+        .footer-note {
+            margin-top: 25px;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="result-card">
+
+    <h2>Exam Result</h2>
+
+    <div class="progress-container">
+        <div class="progress-circle"
+             style="background: conic-gradient(
+                {% if status == 'PASS' %}
+                    #22c55e {{ percentage }}%,
+                {% else %}
+                    #ef4444 {{ percentage }}%,
+                {% endif %}
+                rgba(255,255,255,0.2) {{ percentage }}%
+             );">
+
+            <div class="progress-inner">
+                {{ score }} / {{ total }}
+            </div>
+        </div>
+    </div>
+
+    <div class="percentage">
+        Percentage: {{ percentage }}%
+    </div>
+
+    {% if status == "PASS" %}
+        <div class="status-pass">🎉 Congratulations! You Passed</div>
+
+        <form action="{% url 'generate_certificate' %}">
+            <button class="btn btn-primary">Download Certificate</button>
+        </form>
+    {% else %}
+        <div class="status-fail">❌ Sorry! You Failed</div>
+    {% endif %}
+
+    <a href="{% url 'home' %}">
+        <button class="btn btn-home">Go Home</button>
+    </a>
+
+    <div class="footer-note">
+        Online Examination Portal • Professional Certification System
+    </div>
+
+</div>
+
+</body>
+</html>

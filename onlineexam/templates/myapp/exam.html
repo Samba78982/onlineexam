@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Python Online Exam</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Top bar */
+        .header {
+            background: #1f2937;
+            color: #fff;
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #timer {
+            font-size: 18px;
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+
+        /* Main layout */
+        .main {
+            display: flex;
+            width: 100%;
+            min-height: calc(100vh - 60px);
+        }
+
+        /* Left exam section */
+        .exam-section {
+            flex: 3;
+            padding: 25px;
+            background: #ffffff;
+        }
+
+        .question {
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        /* Right proctoring section */
+        .proctor-section {
+            flex: 1;
+            background: #f9fafb;
+            padding: 20px;
+            border-left: 1px solid #e5e7eb;
+        }
+
+        video {
+            width: 100%;
+            border: 2px solid red;
+            border-radius: 6px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 30px;
+            font-size: 16px;
+            background: #4f80ff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #3d6fe0;
+        }
+
+        #video {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 260px;
+    border: 3px solid red;
+    border-radius: 8px;
+    z-index: 9999;
+    background: black;
+}
+
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+    <h3>Python Online Examination</h3>
+    <div id="timer">Time Left: 03:00</div>
+</div>
+
+<!-- Main Content -->
+<div class="main">
+
+    <!-- Exam Questions -->
+    <div class="exam-section">
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for q in questions %}
+            <div class="question">
+                <p><b>{{ forloop.counter }}. {{ q.question }}</b></p>
+                {% for opt in q.options %}
+                    <label>
+                        <input type="radio" name="q{{ q.id }}" value="{{ opt }}" required>
+                        {{ opt }}
+                    </label><br>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            <button type="submit">Submit Exam</button>
+        </form>
+    </div>
+
+    <!-- Webcam / Proctoring -->
+    <div class="proctor-section">
+        <h4>Live Proctoring</h4>
+        <p style="font-size: 13px;">Camera must remain ON</p>
+        <video id="video" autoplay muted playsinline></video>
+
+    </div>
+
+</div>
+
+<script>
+/* Webcam auto ON */
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+    document.getElementById("video").srcObject = stream;
+})
+.catch(() => {
+    alert("Camera access is mandatory for this exam!");
+});
+
+/* 30-minute countdown timer */
+let time = 3 * 60;
+const timer = document.getElementById("timer");
+
+setInterval(() => {
+    let minutes = Math.floor(time / 60);
+    let seconds = time % 60;
+    timer.innerHTML = `Time Left: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+    time--;
+
+    if (time < 0) {
+        alert("Time is over! Exam submitted automatically.");
+        document.forms[0].submit();
+    }
+}, 1000);
+</script>
+
+</body>
+</html>
